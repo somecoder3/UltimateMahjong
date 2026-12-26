@@ -1,0 +1,13 @@
+// Effekt-Ebene: Funken, Verbindungslinien, Konfetti. Läuft nur, solange etwas zu zeichnen ist.
+let cv, g, ps = [], lines = [], run = false, W, H, last = 0; export const fxCfg = { on: true };
+function size() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
+function boot() { if (!cv) { cv = document.createElement('canvas'); cv.id = 'fx'; document.body.append(cv); g = cv.getContext('2d'); addEventListener('resize', size); size(); } if (!run) { run = true; last = performance.now(); requestAnimationFrame(tick); } }
+function tick(t) {
+  const dt = Math.min(.04, (t - last) / 1000); last = t; g.clearRect(0, 0, W, H);
+  ps = ps.filter(p => (p.l -= dt) > 0 && p.y < H + 30); for (const p of ps) { p.vy += p.g * dt; p.vx *= 1 - p.d * dt; p.vy *= 1 - p.d * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; g.globalAlpha = Math.min(1, p.l * 2.5); g.fillStyle = p.c; g.save(); g.translate(p.x, p.y); g.rotate(p.a); if (p.k === 1) g.fillRect(-p.r, -p.r * .5 * Math.abs(Math.cos(p.a * 2)) - .5, p.r * 2, p.r * Math.abs(Math.cos(p.a * 2)) + 1); else if (p.k === 2) { g.beginPath(); g.ellipse(0, 0, p.r, p.r * .55, 0, 0, 7); g.fill(); } else { g.beginPath(); for (let i = 0; i < 8; i++) { const q = i % 2 ? p.r * .35 : p.r; g.lineTo(Math.cos(i * .785) * q, Math.sin(i * .785) * q); } g.fill(); } g.restore(); }
+  g.globalAlpha = 1; lines = lines.filter(l => (l.l -= dt) > 0); for (const l of lines) { g.globalAlpha = Math.min(1, l.l * 4); g.lineJoin = g.lineCap = 'round'; for (const [w, c] of [[11, '#e8a22a66'], [5, '#fff3c4']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); l.p.forEach(([x, y]) => g.lineTo(x, y)); g.stroke(); } } g.globalAlpha = 1;
+  if (ps.length || lines.length) requestAnimationFrame(tick); else { run = false; g.clearRect(0, 0, W, H); }
+}
+export function burst(x, y, n = 14, cols = ['#ffd257', '#fff3c4', '#f2a33a']) { if (!fxCfg.on) return; boot(); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 190; ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, g: 260, d: 2.2, l: .45 + Math.random() * .4, r: 3 + Math.random() * 5, a, va: 5, c: cols[i % cols.length], k: 0 }); } }
+export function confetti() { if (!fxCfg.on) return; boot(); const c = ['#e2502f', '#ffd257', '#2f9a6a', '#4b8fd8', '#f7a6c0', '#fff']; for (let i = 0; i < 130; i++) ps.push({ x: Math.random() * W, y: -20 - Math.random() * H * .6, vx: (Math.random() - .5) * 90, vy: 90 + Math.random() * 120, g: 40, d: .1, l: 6, r: 4 + Math.random() * 5, a: Math.random() * 6, va: (Math.random() - .5) * 9, c: c[i % 6], k: i % 3 ? 1 : 2 }); }
+export function line(p) { boot(); lines.push({ p, l: .5 }); }

@@ -1,0 +1,6 @@
+// Erzeugt icons/icon.svg und icons/maskable.svg; PNGs entstehen daraus über Chrome headless (siehe README).
+import fs from 'node:fs'; import { faceSVG, STYLES } from '../js/faces.js';
+const inner = f => faceSVG(f, 'klassisch', 'elfenbein', false).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+const tile = (x, y, r, s, f) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="7" y="8" width="60" height="80" rx="9" fill="#0005"/>${[6, 5, 4, 3, 2, 1].map(i => `<rect x="${i}" y="${i}" width="60" height="80" rx="9" fill="${i > 3 ? '#1f6846' : i === 3 ? '#2f8a5f' : '#e3d2ac'}"/>`).join('')}<rect width="60" height="80" rx="9" fill="url(#t)"/>${inner(f)}</g>`;
+const svg = (rx, k) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="#2a8a72"/><stop offset="1" stop-color="#0c3a33"/></linearGradient><linearGradient id="t" x2="1" y2="1"><stop offset=".4" stop-color="#fffaf0"/><stop offset="1" stop-color="#f0e2c4"/></linearGradient></defs><rect width="512" height="512" rx="${rx}" fill="url(#b)"/><g transform="translate(256 256) scale(${k}) translate(-256 -256)">${tile(60, 122, -13, 3.1, 'f1')}${tile(230, 104, 7, 3.5, 'zr')}</g></svg>`;
+fs.writeFileSync('icons/icon.svg', svg(112, 1.05)); fs.writeFileSync('icons/maskable.svg', svg(0, .8));

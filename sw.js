@@ -1,0 +1,6 @@
+// Offline-Betrieb: Alle Dateien werden beim Installieren gespeichert. VERSION bei jeder Änderung erhöhen (npm run release).
+const VERSION = 'umj-1.0.0', FILES = ['./', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', ...['app', 'audio', 'board', 'faces', 'fx', 'glyphs', 'grid', 'icons', 'layouts', 'modes', 'play', 'scenes', 'store', 'ui', 'util'].map(f => `js/${f}.js`)];
+self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('umj-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
+self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return; e.respondWith(caches.open(VERSION).then(async c => (await c.match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true })) || fetch(e.request))); });

@@ -1,0 +1,1 @@
+{ "name": "ultimate-mahjong", "version": "1.0.0", "private": true, "type": "module", "license": "MIT", "scripts": { "test": "node --test", "start": "node tools/serve.mjs", "release": "node tools/release.mjs" } }
